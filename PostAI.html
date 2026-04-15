@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PostAI — Social Dashboard v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased}
+body{min-height:100dvh;background:#f8fafc;color:#0f172a;font-family:'Inter','Poppins',sans-serif}
+button,input,select,textarea{font:inherit}
+img{max-width:100%;display:block}
+::-webkit-scrollbar{width:8px}::-webkit-scrollbar-track{background:#f1f5f9}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:999px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes gradientShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+.fade-up{animation:fadeUp .28s ease forwards}
+.spin{animation:spin .75s linear infinite}
+.float-anim{animation:float 3s ease-in-out infinite}
+.skeleton{background:linear-gradient(90deg,#e2e8f0 25%,#f8fafc 50%,#e2e8f0 75%);background-size:200% 100%;animation:shimmer 1.8s ease-in-out infinite;border-radius:10px}
+.login-bg{background:linear-gradient(135deg,#eff6ff 0%,#f5f3ff 50%,#fdf4ff 100%);background-size:400% 400%;animation:gradientShift 10s ease infinite}
+.btn-primary{background:#2563eb;color:#fff;border:none;border-radius:10px;font-weight:600;cursor:pointer;transition:all .18s}
+.btn-primary:hover{background:#1d4ed8;box-shadow:0 10px 24px rgba(37,99,235,.22);transform:translateY(-1px)}
+.btn-primary:disabled{opacity:.65;cursor:not-allowed;transform:none}
+.btn-secondary{background:#fff;color:#334155;border:1px solid #e2e8f0;border-radius:10px;font-weight:500;cursor:pointer;transition:all .18s}
+.btn-secondary:hover{border-color:#2563eb;color:#2563eb;background:#eff6ff}
+.btn-ghost{background:transparent;color:#64748b;border:1px solid #e2e8f0;border-radius:8px;cursor:pointer;transition:all .15s}
+.btn-ghost:hover{border-color:#2563eb;color:#2563eb;background:#eff6ff}
+.input-field,.select-field,.textarea-field{width:100%;padding:11px 14px;background:#fff;border:1.5px solid #e2e8f0;border-radius:10px;color:#0f172a;font-size:14px;outline:none;transition:border-color .15s,box-shadow .15s;font-family:inherit}
+.input-field:focus,.select-field:focus,.textarea-field:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.input-field::placeholder,.textarea-field::placeholder{color:#94a3b8}
+.textarea-field{resize:vertical;line-height:1.6;min-height:110px}
+.panel-card{border-radius:16px;background:#fff;border:1px solid #e2e8f0;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.settings-card,.stat-card{border-radius:16px;background:#fff;border:1px solid #e2e8f0;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.history-item{border-radius:14px;background:#fff;border:1px solid #e2e8f0;padding:14px;transition:all .15s;box-shadow:0 1px 4px rgba(0,0,0,.04);cursor:pointer}
+.history-item:hover{box-shadow:0 8px 20px rgba(15,23,42,.07)}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:600}
+.hero-chip{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:#fff;border:1px solid #e2e8f0;font-size:12px;color:#475569;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.page-head{background:linear-gradient(135deg,#ffffff 0%,#eff6ff 100%);border:1px solid #e2e8f0;border-radius:18px;padding:20px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.kpi-value{font-family:'Sora',sans-serif;font-weight:800;letter-spacing:-.03em}
+.sidebar{background:#fff;border-right:1px solid #e2e8f0;display:flex;flex-direction:column;transition:width .25s ease;overflow:hidden;position:sticky;top:0;height:100dvh;flex-shrink:0}
+.sidebar.open{width:224px}.sidebar.closed{width:62px}
+.nav-item{display:flex;align-items:center;border-radius:9px;font-size:14px;font-weight:500;color:#64748b;cursor:pointer;transition:all .15s;border:none;background:none;width:100%;text-align:left;white-space:nowrap;overflow:hidden}
+.nav-item:hover{background:#f1f5f9;color:#0f172a}.nav-item.active{background:#eff6ff;color:#2563eb;font-weight:600}
+.sidebar.open .nav-item{padding:9px 12px;gap:11px}.sidebar.closed .nav-item{padding:9px;justify-content:center}
+.sidebar.closed .nav-label{display:none}.sidebar.open .sidebar-logo-text{display:block}.sidebar.closed .sidebar-logo-text{display:none}
+.sidebar.open .sidebar-logo-wrap{padding:18px 16px;gap:10px}.sidebar.closed .sidebar-logo-wrap{padding:14px 0;justify-content:center}
+.sidebar-logo-wrap{display:flex;align-items:center;border-bottom:1px solid #f1f5f9;cursor:pointer}.sidebar.open .sidebar-footer{padding:12px 14px}.sidebar.closed .sidebar-footer{padding:10px 6px}
+.sidebar.open .user-info{display:flex}.sidebar.closed .user-info{display:none}.sidebar.open .footer-btn{width:100%}.sidebar.closed .footer-btn{width:auto;padding:7px 8px;justify-content:center}
+.upload-zone{border:2px dashed #bfdbfe;border-radius:14px;background:#eff6ff;padding:32px 20px;text-align:center;transition:all .2s;cursor:pointer}.upload-zone:hover,.upload-zone.dragover{border-color:#2563eb;background:#dbeafe}
+.error-box{padding:11px 15px;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;color:#dc2626;font-size:13.5px;display:flex;align-items:flex-start;gap:8px}
+.step-pill{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:999px;border:1px solid #bfdbfe;background:#eff6ff;color:#2563eb;font-size:12px;font-weight:700}
+.type-card{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px solid #e2e8f0;border-radius:12px;background:#fff;cursor:pointer;transition:all .16s}
+.type-card:hover{border-color:#2563eb;background:#eff6ff}.type-card.active{border-color:#2563eb;background:#eff6ff;box-shadow:0 0 0 3px rgba(37,99,235,.08)}
+.account-row{display:flex;align-items:center;justify-content:space-between;padding:11px 12px;border:1px solid #e2e8f0;border-radius:10px;background:#fff}
+.preview-shell{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:14px;box-shadow:0 10px 24px rgba(15,23,42,.06)}
+.preview-social-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.preview-dot{width:8px;height:8px;border-radius:50%}
+.table-lite{width:100%;border-collapse:collapse}.table-lite td{padding:11px 0;border-bottom:1px solid #eef2f7;font-size:13px}.table-lite td:last-child{text-align:right;font-weight:600;color:#0f172a}
+.metric-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #eef2f7}
+.progress{height:10px;border-radius:999px;background:#e2e8f0;overflow:hidden}.progress > span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#2563eb,#60a5fa)}
+@media (max-width:980px){.grid-2{grid-template-columns:1fr !important}.grid-3{grid-template-columns:1fr !important}.grid-4{grid-template-columns:1fr 1fr !important}.login-grid{grid-template-columns:1fr !important}.login-left{display:none !important}}
+@media (max-width:640px){.grid-4{grid-template-columns:1fr !important}.mobile-stack{flex-direction:column !important;align-items:stretch !important}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useMemo, useRef } = React;
+
+const Icon = ({name,size=18,stroke='currentColor',fill='none',style={}}) => {
+  const common = {width:size,height:size,viewBox:'0 0 24 24',fill,stroke,strokeWidth:'2',strokeLinecap:'round',strokeLinejoin:'round',style};
+  const icons = {
+    bolt: <svg {...common}><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>,
+    dashboard: <svg {...common}><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>,
+    upload: <svg {...common}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>,
+    settings: <svg {...common}><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>,
+    logout: <svg {...common}><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>,
+    image: <svg {...common}><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>,
+    layers: <svg {...common}><polygon points="12 2 22 8 12 14 2 8 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>,
+    video: <svg {...common}><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>,
+    file: <svg {...common}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>,
+    poll: <svg {...common}><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>,
+    cal: <svg {...common}><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>,
+    clock: <svg {...common}><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>,
+    send: <svg {...common}><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>,
+    copy: <svg {...common}><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>,
+    check: <svg {...common}><polyline points="20 6 9 17 4 12"/></svg>,
+    chevronRight: <svg {...common}><polyline points="9 18 15 12 9 6"/></svg>,
+    chevronLeft: <svg {...common}><polyline points="15 18 9 12 15 6"/></svg>,
+    plus: <svg {...common}><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>,
+    stars: <svg {...common}><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3z"/><path d="M19 14l.9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9L19 14z"/><path d="M5 14l.9 2.1L8 17l-2.1.9L5 20l-.9-2.1L2 17l2.1-.9L5 14z"/></svg>,
+    trend: <svg {...common}><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>,
+    eye: <svg {...common}><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>,
+    users: <svg {...common}><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>,
+    bar: <svg {...common}><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>,
+    hash: <svg {...common}><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>,
+    spark: <svg {...common}><path d="M12 2l2.2 5.8L20 10l-5.8 2.2L12 18l-2.2-5.8L4 10l5.8-2.2L12 2z"/></svg>,
+    alert: <svg {...common}><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>,
+    folder: <svg {...common}><path d="M3 7h5l2 2h11v8a2 2 0 0 1-2 2H3z"/><path d="M3 7V5a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v2"/></svg>,
+  };
+  return icons[name] || icons.spark;
+};
+
+const DEMO_USERS = [
+  { email:'demo@postai.com', password:'demo1234', name:'Demo User', avatar:'DU' },
+  { email:'tanuj@postai.com', password:'tanuj123', name:'Tanuj Prajapati', avatar:'TP' }
+];
+
+const PLATFORMS = [
+  { id:'instagram', label:'Instagram', iconUrl:'https://cdn.simpleicons.org/instagram/e1306c', gradient:'linear-gradient(135deg,#833ab4 0%,#fd1d1d 50%,#fcb045 100%)' },
+  { id:'linkedin', label:'LinkedIn', iconUrl:'https://cdn.simpleicons.org/linkedin/0077b5', gradient:'linear-gradient(135deg,#0077b5 0%,#00a0dc 100%)' },
+  { id:'twitter', label:'Twitter/X', iconUrl:'https://cdn.simpleicons.org/x/000000', gradient:'linear-gradient(135deg,#111827 0%,#1f2937 100%)' },
+  { id:'facebook', label:'Facebook', iconUrl:'https://cdn.simpleicons.org/facebook/1877f2', gradient:'linear-gradient(135deg,#1877f2 0%,#4267b2 100%)' },
+];
+
+const TONES = [
+  { id:'professional', label:'Professional' },
+  { id:'casual', label:'Casual' },
+  { id:'witty', label:'Witty' },
+  { id:'inspirational', label:'Inspirational' },
+];
+
+const POST_TYPES = [
+  { id:'static', label:'Static Image', icon:'image' },
+  { id:'carousel', label:'Carousel', icon:'layers' },
+  { id:'video', label:'Video', icon:'video' },
+  { id:'document', label:'Document', icon:'file' },
+  { id:'poll', label:'Poll', icon:'poll' },
+];
+
+const ACCOUNTS = {
+  instagram:[{id:'ig1',name:'@postai.studio',type:'Business',followers:'12.4k'},{id:'ig2',name:'@tanuj.designs',type:'Creator',followers:'8.1k'}],
+  linkedin:[{id:'li1',name:'Tanuj Prajapati',type:'Personal',followers:'4.6k'},{id:'li2',name:'PostAI Studio',type:'Company',followers:'2.2k'}],
+  twitter:[{id:'x1',name:'@postaihq',type:'Brand',followers:'3.8k'},{id:'x2',name:'@tanujprajapati',type:'Personal',followers:'1.4k'}],
+  facebook:[{id:'fb1',name:'PostAI Official',type:'Page',followers:'5.9k'},{id:'fb2',name:'Tanuj Creative Lab',type:'Page',followers:'2.1k'}],
+};
+
+const TIME_PERIODS = ['7 Days','14 Days','30 Days'];
+
+const Logo = ({size=32}) => (
+  <svg viewBox="0 0 36 36" width={size} height={size} fill="none">
+    <rect width="36" height="36" rx="10" fill="#2563eb"/>
+    <path d="M9 12h11a4 4 0 0 1 0 8H9V12Z" fill="white" opacity="0.92"/>
+    <path d="M22 16l5 4-5 4" stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/>
+    <circle cx="27" cy="10" r="4.5" fill="#7c3aed"/>
+    <text x="27" y="12.5" fontSize="5.5" fill="white" fontWeight="700" fontFamily="Sora,sans-serif" textAnchor="middle">AI</text>
+  </svg>
+);
+
+const CopyBtn = ({ text, label='Copy' }) => {
+  const [copied,setCopied]=useState(false);
+  return (
+    <button className="btn-ghost" style={{fontSize:'12px',padding:'6px 11px',display:'flex',alignItems:'center',gap:'5px'}} onClick={()=>{navigator.clipboard?.writeText(text).catch(()=>{}); setCopied(true); setTimeout(()=>setCopied(false),1400);}}>
+      {copied ? <><Icon name="check" size={13}/><span style={{color:'#16a34a'}}>Copied</span></> : <><Icon name="copy" size={13}/>{label}</>}
+    </button>
+  );
+};
+
+const HashtagChip = ({ tag }) => {
+  const [copied,setCopied]=useState(false);
+  return <span onClick={()=>{navigator.clipboard?.writeText('#'+tag.replace(/^#/, '')).catch(()=>{}); setCopied(true); setTimeout(()=>setCopied(false),900);}} style={{display:'inline-flex',alignItems:'center',gap:'5px',padding:'5px 11px',background:'#eff6ff',border:'1px solid #bfdbfe',borderRadius:'999px',fontSize:'12px',color:'#1d4ed8',cursor:'pointer',fontWeight:500}}>{copied ? <Icon name="check" size={12}/> : <Icon name="hash" size={12}/>} {tag.replace(/^#/, '')}</span>;
+};
+
+const PostVisual = ({ result, platform, uploadedAsset, postType, id='post-card-export' }) => {
+  const p = PLATFORMS.find(x=>x.id===platform);
+  const mediaArea = uploadedAsset && uploadedAsset.type?.startsWith('image/') ? (
+    <img src={uploadedAsset.url} alt={uploadedAsset.name} style={{width:'100%',height:'100%',objectFit:'cover'}} />
+  ) : (
+    <div style={{height:'100%',display:'flex',flexDirection:'column',justifyContent:'flex-end',padding:'22px',background:p?.gradient || 'linear-gradient(135deg,#2563eb,#7c3aed)'}}>
+      <div style={{position:'absolute',top:'16px',right:'18px',opacity:.16,color:'#fff'}}><Icon name={postType==='carousel'?'layers':postType==='video'?'video':postType==='document'?'file':postType==='poll'?'poll':'image'} size={74} stroke='white' /></div>
+      <div style={{position:'relative',zIndex:1}}>
+        <p style={{fontFamily:'Sora,sans-serif',fontWeight:800,fontSize:'clamp(1rem,3vw,1.45rem)',color:'#fff',lineHeight:1.15,marginBottom:'6px',textShadow:'0 2px 12px rgba(0,0,0,.35)'}}>{result?.headline || 'Your post headline'}</p>
+        <p style={{fontSize:'12px',color:'rgba(255,255,255,.82)',lineHeight:1.45,maxWidth:'85%'}}>{result?.imagePrompt || 'Generated visual prompt will appear here.'}</p>
+      </div>
+    </div>
+  );
+
+  return (
+    <div id={id} style={{background:'#fff',borderRadius:'16px',overflow:'hidden',border:'1px solid #e2e8f0'}}>
+      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'12px 14px',borderBottom:'1px solid #eef2f7'}}>
+        <div style={{display:'flex',alignItems:'center',gap:'10px'}}>
+          <div style={{width:'34px',height:'34px',borderRadius:'50%',background:'#e2e8f0',display:'flex',alignItems:'center',justifyContent:'center'}}><img src={p?.iconUrl} alt={p?.label} width="16" height="16"/></div>
+          <div><p style={{fontSize:'13px',fontWeight:600,color:'#0f172a'}}>{p?.label} Preview</p><p style={{fontSize:'11px',color:'#64748b'}}>{POST_TYPES.find(t=>t.id===postType)?.label || 'Static Image'}</p></div>
+        </div>
+        <span className="badge" style={{background:'#eff6ff',color:'#1d4ed8'}}>{p?.label}</span>
+      </div>
+      <div style={{position:'relative',aspectRatio:'1.1/1',background:'#f8fafc',overflow:'hidden'}}>{mediaArea}</div>
+      <div style={{padding:'14px'}}>
+        <p style={{fontSize:'14px',color:'#0f172a',lineHeight:1.65,marginBottom:'12px'}}>{result?.caption || 'Your generated caption will appear here after you create a post.'}</p>
+        <div style={{display:'flex',flexWrap:'wrap',gap:'6px'}}>{(result?.hashtags || ['socialmedia','marketing','postai']).map((tag,i)=><HashtagChip key={i} tag={tag}/>)}</div>
+      </div>
+    </div>
+  );
+};
+
+const UploadPage = ({ uploadedAssets, setUploadedAssets }) => {
+  const [dragging,setDragging]=useState(false);
+  const fileRef=useRef();
+  const handleFiles=(fileList)=>{
+    const arr=Array.from(fileList).map(f=>({ name:f.name, size:(f.size/1024).toFixed(1)+' KB', type:f.type, url:URL.createObjectURL(f) }));
+    setUploadedAssets(prev=>[...arr,...prev]);
+  };
+  return (
+    <div className="fade-up">
+      <div className="page-head" style={{marginBottom:'18px'}}>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:'14px',flexWrap:'wrap'}}>
+          <div>
+            <h2 style={{fontFamily:'Sora,sans-serif',fontWeight:800,fontSize:'26px',marginBottom:'4px'}}>Upload Assets</h2>
+            <p style={{fontSize:'13px',color:'#64748b'}}>Upload images, videos, or documents that you want to use inside generated posts.</p>
+            <div style={{marginTop:'12px',display:'flex',gap:'8px',flexWrap:'wrap'}}>
+              <span className="hero-chip"><Icon name="upload" size={13}/> Drag & Drop</span>
+              <span className="hero-chip"><Icon name="image" size={13}/> Media Preview</span>
+              <span className="hero-chip"><Icon name="folder" size={13}/> Asset Library</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className={`upload-zone${dragging?' dragover':''}`} onDrop={(e)=>{e.preventDefault();setDragging(false);handleFiles(e.dataTransfer.files);}} onDragOver={(e)=>{e.preventDefault();setDragging(true);}} onDragLeave={()=>setDragging(false)} onClick={()=>fileRef.current?.click()}>
+        <input ref={fileRef} type="file" accept="image/*,video/*,.pdf,.ppt,.pptx,.doc,.docx" multiple style={{display:'none'}} onChange={(e)=>handleFiles(e.target.files)} />
+        <div style={{display:'flex',justifyContent:'center',marginBottom:'12px'}}><Icon name="upload" size={42} stroke='#2563eb' /></div>
+        <p style={{fontFamily:'Sora,sans-serif',fontWeight:700,fontSize:'17px',marginBottom:'6px',color:'#0f172a'}}>Drag & drop files here</p>
+        <p style={{fontSize:'13px',color:'#64748b',marginBottom:'16px'}}>or click to browse from your device</p>
+        <button className="btn-primary" style={{padding:'10px 22px',fontSize:'13px',pointerEvents:'none'}}>Browse Files</button>
+      </div>
+
+      {uploadedAssets.length>0 && <div style={{marginTop:'20px'}}>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'12px'}}>
+          <span style={{fontSize:'13px',fontWeight:600,color:'#334155'}}>{uploadedAssets.length} assets uploaded</span>
+          <button className="btn-ghost" style={{fontSize:'12px',padding:'5px 10px'}} onClick={()=>setUploadedAssets([])}>Clear all</button>
+        </div>
+        <div className="grid-3" style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:'14px'}}>
+          {uploadedAssets.map((f,i)=>(
+            <div key={i} className="panel-card" style={{padding:'12px',position:'relative'}}>
+              <button style={{position:'absolute',top:'8px',right:'8px',background:'#fef2f2',border:'1px solid #fecaca',borderRadius:'6px',padding:'2px 6px',fontSize:'11px',cursor:'pointer',color:'#dc2626'}} onClick={()=>setUploadedAssets(prev=>prev.filter((_,j)=>j!==i))}>✕</button>
+              {f.type?.startsWith('image/') ? <img src={f.url} alt={f.name} style={{width:'100%',aspectRatio:'1/1',objectFit:'cover',borderRadius:'8px',marginBottom:'8px'}}/> : <div style={{width:'100%',aspectRatio:'1/1',background:'#f1f5f9',borderRadius:'8px',display:'flex',alignItems:'center',justifyContent:'center',marginBottom:'8px'}}><Icon name={f.type?.startsWith('video/') ? 'video' : 'file'} size={34} stroke='#64748b' /></div>}
+              <p style={{fontSize:'12px',fontWeight:600,color:'#0f172a',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{f.name}</p>
+              <p style={{fontSize:'11px',color:'#94a3b8',marginTop:'2px'}}>{f.size}</p>
+            </div>
+          ))}
+        </div>
+      </div>}
+    </div>
+  );
+};
+
+const LoginPage = ({ onLogin }) => {
+  const [mode,setMode]=useState('login');
+  const [email,setEmail]=useState('');
+  const [password,setPassword]=useState('');
+  const [name,setName]=useState('');
+  const [showPass,setShowPass]=useState(false);
+  const [error,setError]=useState('');
+  const [loading,setLoading]=useState(false);
+  const submit=()=>{
+    setError('');
+    if(mode==='signup' && (!name.trim()||!email.trim()||!password.trim())){setError('Please fill name, email, and password.');return;}
+    if(mode==='login' && (!email.trim()||!password.trim())){setError('Please enter both email and password.');return;}
+    setLoading(true);
+    setTimeout(()=>{
+      if(mode==='signup'){onLogin({ email:email.trim().toLowerCase(), password, name:name.trim()||'New User', avatar:(name.trim()||'NU').split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase() }); return;}
+      const user=DEMO_USERS.find(u=>u.email===email.trim().toLowerCase()&&u.password===password);
+      if(user){onLogin(user);} else {setError('Invalid credentials. Try demo@postai.com / demo1234'); setLoading(false);}
+    },700);
+  };
+  const googleLogin=()=>onLogin({email:'google@postai.com',password:'',name:'Google User',avatar:'GU'});
+  const onKey=(e)=>e.key==='Enter'&&submit();
+  return <div className="login-bg" style={{minHeight:'100dvh',display:'flex',alignItems:'center',justifyContent:'center',padding:'24px'}}>
+    <div className="login-grid" style={{display:'grid',gridTemplateColumns:'1fr 1fr',maxWidth:'940px',width:'100%',background:'#fff',borderRadius:'24px',overflow:'hidden',boxShadow:'0 24px 80px rgba(37,99,235,.12)'}}>
+      <div className="login-left" style={{background:'linear-gradient(145deg,#2563eb 0%,#7c3aed 100%)',padding:'48px 40px',display:'flex',flexDirection:'column',justifyContent:'space-between',minHeight:'600px'}}>
+        <div>
+          <div style={{display:'flex',alignItems:'center',gap:'10px',marginBottom:'44px'}}><Logo size={38}/><span style={{fontFamily:'Sora,sans-serif',fontWeight:700,fontSize:'22px',color:'#fff'}}>PostAI</span></div>
+          <h1 style={{fontFamily:'Sora,sans-serif',fontWeight:800,fontSize:'30px',color:'#fff',lineHeight:1.2,marginBottom:'14px'}}>Manage, create, and schedule social posts.</h1>
+          <p style={{color:'rgba(255,255,255,.78)',fontSize:'15px',lineHeight:1.65}}>A clean social workflow for generating content, previewing media, and planning publishing.</p>
+        </div>
+        <div>
+          <p style={{fontSize:'12px',fontWeight:600,color:'rgba(255,255,255,.55)',textTransform:'uppercase',letterSpacing:'.08em',marginBottom:'12px'}}>Works with</p>
+          <div style={{display:'flex',gap:'12px'}}>{PLATFORMS.map((p,i)=><div key={p.id} className="float-anim" style={{animationDelay:`${i*.35}s`,width:'44px',height:'44px',background:'rgba(255,255,255,.15)',backdropFilter:'blur(8px)',borderRadius:'12px',display:'flex',alignItems:'center',justifyContent:'center',border:'1px solid rgba(255,255,255,.2)'}}><img src={p.iconUrl} alt={p.label} width="22" height="22" style={{filter:'brightness(0) invert(1)'}}/></div>)}</div>
+        </div>
+      </div>
+      <div style={{padding:'48px 40px',display:'flex',flexDirection:'column',justifyContent:'center'}}>
+        <div style={{display:'flex',gap:'8px',marginBottom:'22px'}}>
+          <button className={mode==='login'?'btn-primary':'btn-secondary'} style={{padding:'8px 14px',fontSize:'13px'}} onClick={()=>setMode('login')}>Login</button>
+          <button className={mode==='signup'?'btn-primary':'btn-secondary'} style={{padding:'8px 14px',fontSize:'13px'}} onClick={()=>setMode('signup')}>Create account</button>
+        </div>
+        <h2 style={{fontFamily:'Sora,sans-serif',fontWeight:700,fontSize:'24px',color:'#0f172a',marginBottom:'5px'}}>{mode==='login'?'Welcome back':'Create your account'}</h2>
+        <p style={{fontSize:'14px',color:'#64748b',marginBottom:'20px'}}>{mode==='login'?'Sign in to your PostAI account':'Get started in under a minute'}</p>
+        {error&&<div className="error-box" style={{marginBottom:'14px'}}><Icon name="alert" size={15}/>{error}</div>}
+        {mode==='signup'&&<div style={{marginBottom:'12px'}}><label style={{fontSize:'13px',fontWeight:600,color:'#374151',display:'block',marginBottom:'5px'}}>Full name</label><input className="input-field" value={name} onChange={e=>setName(e.target.value)} onKeyDown={onKey} placeholder="Your name"/></div>}
+        <div style={{marginBottom:'12px'}}><label style={{fontSize:'13px',fontWeight:600,color:'#374151',display:'block',marginBottom:'5px'}}>Email address</label><input className="input-field" type="email" value={email} onChange={e=>setEmail(e.target.value)} onKeyDown={onKey} placeholder="you@example.com"/></div>
+        <div style={{marginBottom:'10px'}}><label style={{fontSize:'13px',fontWeight:600,color:'#374151',display:'block',marginBottom:'5px'}}>Password</label><div style={{position:'relative'}}><input className="input-field" type={showPass?'text':'password'} value={password} onChange={e=>setPassword(e.target.value)} onKeyDown={onKey} placeholder="Enter your password" style={{paddingRight:'44px'}}/><button style={{position:'absolute',right:'12px',top:'50%',transform:'translateY(-50%)',background:'none',border:'none',cursor:'pointer',color:'#94a3b8'}} onClick={()=>setShowPass(!showPass)}>{showPass?'Hide':'Show'}</button></div></div>
+        <div style={{display:'flex',justifyContent:'space-between',marginBottom:'16px'}}><span style={{fontSize:'12px',color:'#64748b',cursor:'pointer'}}>Forgot password?</span><span style={{fontSize:'12px',color:'#2563eb',cursor:'pointer',fontWeight:500}} onClick={()=>setMode(mode==='login'?'signup':'login')}>{mode==='login'?'Need an account?':'Already have one?'}</span></div>
+        <button className="btn-primary" style={{width:'100%',padding:'13px',fontSize:'15px',marginBottom:'16px',display:'flex',alignItems:'center',justifyContent:'center',gap:'8px'}} onClick={submit} disabled={loading}>{loading?<><Icon name="spark" size={15} className="spin"/> {mode==='login'?'Signing in…':'Creating…'}</>:(mode==='login'?'Sign In →':'Create Account →')}</button>
+        <div style={{display:'flex',alignItems:'center',marginBottom:'16px'}}><span style={{flex:1,height:'1px',background:'#e2e8f0'}}/><span style={{fontSize:'12px',color:'#94a3b8',padding:'0 12px'}}>or continue with</span><span style={{flex:1,height:'1px',background:'#e2e8f0'}}/></div>
+        <button onClick={googleLogin} style={{width:'100%',padding:'12px 14px',background:'#fff',border:'1.5px solid #e2e8f0',borderRadius:'10px',display:'flex',alignItems:'center',justifyContent:'center',gap:'10px',cursor:'pointer',fontSize:'14px',fontWeight:500,transition:'all .18s',marginBottom:'20px'}}>
+          <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+          Continue with Google
+        </button>
+        <div style={{background:'#f8fafc',border:'1px solid #e2e8f0',borderRadius:'10px',padding:'11px 14px'}}><p style={{fontSize:'12px',fontWeight:600,color:'#64748b',marginBottom:'4px'}}>Demo credentials</p><p style={{fontSize:'12px',color:'#64748b'}}>Email: <strong style={{color:'#0f172a'}}>demo@postai.com</strong> &nbsp; Password: <strong style={{color:'#0f172a'}}>demo1234</strong></p></div>
+      </div>
+    </div>
+  </div>;
+};
+
+const SocialDashboardPage = ({ history, dashboardPlatform, setDashboardPlatform, dashboardRange, setDashboardRange }) => {
+  const [selectedBarDay, setSelectedBarDay] = React.useState(null);
+
+  const periodDays = dashboardRange === '7 Days' ? 7 : dashboardRange === '14 Days' ? 14 : 30;
+
+  const platformData = {
+    instagram: { reach: 34200, prevReach: 28100, eng: '8.9%', engLabel: 'Above industry avg ↑', color: '#e1306c', posts: 6, scheduled: 3 },
+    linkedin:  { reach: 21600, prevReach: 19400, eng: '6.8%', engLabel: 'Above industry avg ↑', color: '#0077b5', posts: 4, scheduled: 2 },
+    twitter:   { reach: 14800, prevReach: 16200, eng: '4.1%', engLabel: 'Below industry avg ↓', color: '#111827', posts: 5, scheduled: 1 },
+    facebook:  { reach: 15500, prevReach: 13800, eng: '5.6%', engLabel: 'Near industry avg →', color: '#1877f2', posts: 3, scheduled: 2 },
+  };
+
+  const allReach     = dashboardRange === '7 Days' ? 28400 : dashboardRange === '14 Days' ? 49600 : 86100;
+  const allPrevReach = dashboardRange === '7 Days' ? 23900 : dashboardRange === '14 Days' ? 43100 : 74800;
+
+  const isAll = dashboardPlatform === 'all';
+  const pd    = isAll ? null : platformData[dashboardPlatform];
+
+  const reach     = isAll ? allReach     : pd.reach;
+  const prevReach = isAll ? allPrevReach : pd.prevReach;
+  const reachPct  = (((reach - prevReach) / prevReach) * 100).toFixed(1);
+  const reachUp   = reach >= prevReach;
+
+  const engagement = isAll ? '7.4%' : pd.eng;
+  const engLabel   = isAll ? 'Above industry avg ↑' : pd.engLabel;
+  const bestTime   = dashboardPlatform === 'linkedin' ? '8:00 AM – 10:00 AM' : dashboardPlatform === 'instagram' ? '9:00 AM – 11:00 AM' : dashboardPlatform === 'twitter' ? '10:00 AM – 1:00 PM' : dashboardPlatform === 'facebook' ? '1:00 PM – 4:00 PM' : '9:00 AM – 12:00 PM';
+
+  const livePosts      = isAll ? Object.values(platformData).reduce((a,p)=>a+p.posts,0)      : pd.posts;
+  const scheduledPosts = isAll ? Object.values(platformData).reduce((a,p)=>a+p.scheduled,0)  : pd.scheduled;
+
+  const barCount = periodDays;
+  const bars = Array.from({length: barCount}, (_,i) => 48 + Math.round(Math.sin(i*0.7+1)*18 + i*(42/barCount)));
+
+  const dayPosts = (dayIndex) => {
+    const pool = history.length ? history : [
+      {platform:'instagram',postType:'carousel',result:{headline:'Feature Launch',caption:'A launch post.'},scheduleMode:'now'},
+      {platform:'linkedin',postType:'document',result:{headline:'Industry Insight',caption:'Professional insight.'},scheduleMode:'schedule'},
+    ];
+    return pool.filter((_,i) => i % barCount === dayIndex % pool.length);
+  };
+
+  const nextAction = React.useMemo(() => {
+    if (reachUp && parseFloat(reachPct) > 8) return `Reach is up ${reachPct}% — schedule a post tomorrow between ${bestTime} to capitalise on momentum.`;
+    if (!reachUp) return `Reach dipped ${Math.abs(reachPct)}% — try posting a carousel or video today to recover engagement.`;
+    if (parseFloat(engagement) > 7) return `Engagement is strong at ${engagement} — repurpose your top post as a new format this week.`;
+    return `Consistent performance detected — post during your best window (${bestTime}) for maximum reach.`;
+  }, [reachPct, reachUp, engagement, bestTime]);
+
+  const perfScores = [
+    { label:'Hook strength',   value:'Strong',   fill:83, meaning:'How compelling your opening line is — strong hooks stop the scroll.', tip:null },
+    { label:'Visual quality',  value:'High',     fill:77, meaning:'Estimated quality of your image or video based on format and upload size.', tip:null },
+    { label:'Caption depth',   value:'Balanced', fill:57, meaning:'Whether your caption gives enough context without being too long.', tip:'Try ending with a question to invite more comments.' },
+    { label:'Hashtag spread',  value:'Healthy',  fill:70, meaning:'Coverage across niche, mid-range, and broad hashtags.', tip:null },
+  ];
+
+  const isLow = (fill) => fill < 65;
+  const isMid = (fill) => fill >= 65 && fill < 78;
+
+  return (
+    <div className="fade-up">
+      {/* Header */}
+      <div className="page-head" style={{marginBottom:'18px'}}>
+        <div className="mobile-stack" style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:'14px',flexWrap:'wrap'}}>
+          <div>
+            <h2 style={{fontFamily:'Sora,sans-serif',fontWeight:800,fontSize:'26px',marginBottom:'4px'}}>Social Dashboard</h2>
+            <p style={{fontSize:'13px',color:'#64748b'}}>Track reach, engagement, content mix and best posting windows.</p>
+          </div>
+          <div style={{display:'flex',gap:'10px',flexWrap:'wrap'}}>
+            <select className="select-field" value={dashboardPlatform} onChange={e=>setDashboardPlatform(e.target.value)} style={{minWidth:'170px'}}>
+              <option value="all">All Platforms</option>
+              {PLATFORMS.map(p=><option key={p.id} value={p.id}>{p.label}</option>)}
+            </select>
+            <select className="select-field" value={dashboardRange} onChange={e=>setDashboardRange(e.target.value)} style={{minWidth:'130px'}}>
+              {TIME_PERIODS.map(x=><option key={x}>{x}</option>)}
+            </select>
+          </div>
+        </div>
+      </div>
+
+      {/* Next Best Action Callout */}
+      <div style={{background:'linear-gradient(135deg,#eff6ff 0%,#f5f3ff 100%)',border:'1.5px solid #bfdbfe',borderRadius:'14px',padding:'14px 18px',marginBottom:'18px',display:'flex',alignItems:'flex-start',gap:'12px'}}>
+        <div style={{width:'36px',height:'36px',borderRadius:'10px',background:'#2563eb',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+          <Icon name="spark" size={18} stroke='white' />
+        </div>
+        <div>
+          <p style={{fontSize:'12px',fontWeight:700,color:'#2563eb',textTransform:'uppercase',letterSpacing:'.06em',marginBottom:'3px'}}>Your next best action</p>
+          <p style={{fontSize:'14px',color:'#1e3a5f',fontWeight:500,lineHeight:1.55}}>{nextAction}</p>
+        </div>
+      </div>
+
+      {/* KPI Cards */}
+      <div className="grid-4" style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:'14px',marginBottom:'18px'}}>
+        {/* Reach */}
+        <div className="stat-card">
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'start',marginBottom:'10px'}}>
+            <p style={{fontSize:'12px',color:'#64748b'}}>Estimated reach</p>
+            <div style={{width:'34px',height:'34px',borderRadius:'10px',background:'#eff6ff',display:'flex',alignItems:'center',justifyContent:'center'}}><Icon name="eye" size={16} stroke='#2563eb' /></div>
+          </div>
+          <div className="kpi-value" style={{fontSize:'25px',color:'#0f172a',marginBottom:'6px'}}>{reach.toLocaleString()}</div>
+          <div style={{display:'flex',alignItems:'center',gap:'6px'}}>
+            <span style={{fontSize:'12px',fontWeight:600,color:reachUp ? '#16a34a' : '#dc2626',background:reachUp ? '#ecfdf5' : '#fef2f2',padding:'2px 8px',borderRadius:'999px'}}>
+              {reachUp ? '↑' : '↓'} {Math.abs(reachPct)}% vs prev period
+            </span>
+          </div>
+        </div>
+        {/* Engagement */}
+        <div className="stat-card">
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'start',marginBottom:'10px'}}>
+            <p style={{fontSize:'12px',color:'#64748b'}}>Engagement rate</p>
+            <div style={{width:'34px',height:'34px',borderRadius:'10px',background:'#eff6ff',display:'flex',alignItems:'center',justifyContent:'center'}}><Icon name="trend" size={16} stroke='#2563eb' /></div>
+          </div>
+          <div className="kpi-value" style={{fontSize:'25px',color:'#0f172a',marginBottom:'6px'}}>{engagement}</div>
+          <span className="badge" style={{background: engLabel.includes('Above') ? '#ecfdf5' : engLabel.includes('Below') ? '#fef2f2' : '#fff7ed', color: engLabel.includes('Above') ? '#15803d' : engLabel.includes('Below') ? '#b91c1c' : '#c2410c'}}>{engLabel}</span>
+        </div>
+        {/* Live Posts */}
+        <div className="stat-card">
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'start',marginBottom:'10px'}}>
+            <p style={{fontSize:'12px',color:'#64748b'}}>Live posts</p>
+            <div style={{width:'34px',height:'34px',borderRadius:'10px',background:'#ecfdf5',display:'flex',alignItems:'center',justifyContent:'center'}}><Icon name="send" size={16} stroke='#16a34a' /></div>
+          </div>
+          <div className="kpi-value" style={{fontSize:'25px',color:'#0f172a',marginBottom:'6px'}}>{livePosts}</div>
+          <span className="badge" style={{background:'#ecfdf5',color:'#15803d'}}>Published in {dashboardRange.toLowerCase()}</span>
+        </div>
+        {/* Scheduled */}
+        <div className="stat-card">
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'start',marginBottom:'10px'}}>
+            <p style={{fontSize:'12px',color:'#64748b'}}>Scheduled posts</p>
+            <div style={{width:'34px',height:'34px',borderRadius:'10px',background:'#fff7ed',display:'flex',alignItems:'center',justifyContent:'center'}}><Icon name="cal" size={16} stroke='#c2410c' /></div>
+          </div>
+          <div className="kpi-value" style={{fontSize:'25px',color:'#0f172a',marginBottom:'6px'}}>{scheduledPosts}</div>
+          <span className="badge" style={{background:'#fff7ed',color:'#c2410c'}}>Queued to publish</span>
+        </div>
+      </div>
+
+      {/* Activity Chart + Performance Summary */}
+      <div className="grid-2" style={{display:'grid',gridTemplateColumns:'1.2fr .8fr',gap:'18px',marginBottom:'18px'}}>
+        <div className="panel-card">
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'8px'}}>
+            <div>
+              <h3 style={{fontFamily:'Sora,sans-serif',fontWeight:700,fontSize:'18px'}}>Post activity</h3>
+              <p style={{fontSize:'12px',color:'#64748b'}}>Click a bar to see that day's posts</p>
+            </div>
+            <span className="badge" style={{background:'#ecfdf5',color:'#15803d'}}><Icon name="trend" size={12}/> Rising</span>
+          </div>
+          <div style={{display:'flex',alignItems:'flex-end',gap:barCount>14?'4px':'7px',height:'200px',paddingTop:'8px'}}>
+            {bars.map((v,i)=>(
+              <div key={i} style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'flex-end',height:'100%',cursor:'pointer'}} onClick={()=>setSelectedBarDay(selectedBarDay===i?null:i)}>
+                <div style={{width:'100%',maxWidth:'28px',height:`${v*1.55}px`,borderRadius:'8px 8px 3px 3px',background: selectedBarDay===i ? '#7c3aed' : 'linear-gradient(180deg,#60a5fa 0%,#2563eb 100%)',transition:'background .15s',position:'relative'}}>
+                  {selectedBarDay===i && <span style={{position:'absolute',top:'-22px',left:'50%',transform:'translateX(-50%)',fontSize:'10px',color:'#7c3aed',fontWeight:700,whiteSpace:'nowrap'}}>{v}</span>}
+                </div>
+                {barCount <= 14 && <span style={{fontSize:'10px',color:'#94a3b8',marginTop:'6px'}}>{i+1}</span>}
+              </div>
+            ))}
+          </div>
+          {selectedBarDay !== null && (
+            <div style={{marginTop:'12px',padding:'12px',background:'#f8fafc',border:'1px solid #e2e8f0',borderRadius:'10px'}}>
+              <p style={{fontSize:'12px',fontWeight:700,color:'#334155',marginBottom:'8px'}}>Day {selectedBarDay+1} posts</p>
+              {dayPosts(selectedBarDay).length === 0
+                ? <p style={{fontSize:'12px',color:'#94a3b8'}}>No posts recorded for this day.</p>
+                : dayPosts(selectedBarDay).map((h,i)=>{
+                    const p = PLATFORMS.find(x=>x.id===h.platform);
+                    return <div key={i} style={{display:'flex',alignItems:'center',gap:'8px',marginBottom:'6px'}}><img src={p?.iconUrl} alt={p?.label} width="14" height="14"/><span style={{fontSize:'12px',color:'#334155',fontWeight:500}}>{h.result?.headline || 'Post'}</span><span style={{fontSize:'11px',color:'#94a3b8'}}>· {p?.label}</span></div>;
+                  })
+              }
+            </div>
+          )}
+        </div>
+
+        <div className="panel-card">
+          <h3 style={{fontFamily:'Sora,sans-serif',fontWeight:700,fontSize:'18px',marginBottom:'12px'}}>Performance summary</h3>
+          {perfScores.map((item,i)=>(
+            <div key={i} style={{marginBottom:'14px'}}>
+              <div style={{display:'flex',justifyContent:'space-between',marginBottom:'3px'}}>
+                <span style={{fontSize:'13px',color:'#475569',fontWeight:500}}>{item.label}</span>
+                <strong style={{fontSize:'13px',color: isLow(item.fill) ? '#dc2626' : isMid(item.fill) ? '#c2410c' : '#16a34a'}}>{item.value}</strong>
+              </div>
+              <p style={{fontSize:'11px',color:'#94a3b8',marginBottom:'5px',lineHeight:1.4}}>{item.meaning}</p>
+              <div className="progress"><span style={{width:item.fill+'%',background: isLow(item.fill) ? '#ef4444' : isMid(item.fill) ? '#f97316' : 'linear-gradient(90deg,#2563eb,#60a5fa)'}}/></div>
+              {(isLow(item.fill) || (isMid(item.fill) && item.tip)) && item.tip && (
+                <div style={{marginTop:'5px',padding:'6px 9px',background:'#fff7ed',border:'1px solid #fed7aa',borderRadius:'7px',fontSize:'11px',color:'#c2410c',display:'flex',gap:'5px',alignItems:'flex-start'}}>
+                  <Icon name="alert" size={12} stroke='#c2410c' style={{flexShrink:0,marginTop:'1px'}} />
+                  {item.tip}
+                </div>
+              )}
+            </div>
+          ))}
+          <div style={{marginTop:'4px',padding:'12px',background:'#f8fafc',border:'1px solid #e2e8f0',borderRadius:'12px'}}>
+            <div style={{display:'flex',alignItems:'center',gap:'8px',marginBottom:'4px'}}><Icon name="clock" size={14} stroke='#2563eb' /><strong style={{fontSize:'13px'}}>Best posting window</strong></div>
+            <p style={{fontSize:'13px',color:'#475569'}}>{bestTime}</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Per-platform breakdown (only shown when All Platforms) */}
+      {isAll && (
+        <div className="panel-card" style={{marginBottom:'18px'}}>
+          <h3 style={{fontFamily:'Sora,sans-serif',fontWeight:700,fontSize:'18px',marginBottom:'4px'}}>Platform breakdown</h3>
+          <p style={{fontSize:'12px',color:'#64748b',marginBottom:'14px'}}>How each platform is performing relative to each other in this period.</p>
+          <div style={{display:'grid',gap:'10px'}}>
+            {PLATFORMS.map(p => {
+              const d = platformData[p.id];
+              const pct = (((d.reach - d.prevReach) / d.prevReach) * 100).toFixed(1);
+              const up = d.reach >= d.prevReach;
+              const maxReach = Math.max(...Object.values(platformData).map(x=>x.reach));
+              const barW = Math.max(8, Math.round((d.reach / maxReach) * 100));
+              return (
+                <div key={p.id} style={{display:'flex',alignItems:'center',gap:'12px',padding:'12px',border: p.id==='twitter' ? '1.5px solid #fecaca' : '1px solid #e2e8f0',borderRadius:'12px',background: p.id==='twitter' ? '#fff5f5' : '#fafafa',cursor:'pointer',transition:'all .15s'}}
+                  onMouseEnter={e=>{e.currentTarget.style.background= p.id==='twitter' ? '#fee2e2' : '#eff6ff'}}
+                  onMouseLeave={e=>{e.currentTarget.style.background= p.id==='twitter' ? '#fff5f5' : '#fafafa'}}
+                  onClick={()=>setDashboardPlatform(p.id)}
+                >
+                  <div style={{width:'38px',height:'38px',borderRadius:'10px',background: p.id==='twitter' ? '#fef2f2' : 'linear-gradient(135deg,#f1f5f9,#e2e8f0)',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+                    <img src={p.iconUrl} alt={p.label} width="20" height="20"/>
+                  </div>
+                  <div style={{flex:1,minWidth:0}}>
+                    <div style={{display:'flex',justifyContent:'space-between',marginBottom:'5px'}}>
+                      <span style={{fontSize:'13px',fontWeight:600,color: p.id==='twitter' ? '#b91c1c' : '#0f172a'}}>{p.label}{p.id==='twitter' && <span style={{marginLeft:'6px',fontSize:'10px',fontWeight:700,background:'#fecaca',color:'#b91c1c',padding:'1px 6px',borderRadius:'999px'}}>Declining</span>}</span>
+                      <div style={{display:'flex',alignItems:'center',gap:'8px'}}>
+                        <span style={{fontSize:'12px',color:'#64748b'}}>{d.reach.toLocaleString()} reach</span>
+                        <span style={{fontSize:'12px',fontWeight:600,color: up ? '#16a34a' : '#dc2626',background: up ? '#ecfdf5' : '#fef2f2',padding:'1px 7px',borderRadius:'999px'}}>{up ? '↑' : '↓'}{Math.abs(pct)}%</span>
+                        <span style={{fontSize:'12px',color:'#64748b'}}>{d.eng} eng.</span>
+                      </div>
+                    </div>
+                    <div className="progress" style={{height:'8px'}}><span style={{width:barW+'%',background:p.id==='instagram'?'linear-gradient(90deg,#833ab4,#fd1d1d)':p.id==='linkedin'?'linear-gradient(90deg,#0077b5,#00a0dc)':p.id==='twitter'?'linear-gradient(90deg,#f87171,#dc2626)':'linear-gradient(90deg,#1877f2,#4267b2)'}}/></div>
+                    <p style={{fontSize:'11px',color: p.id==='twitter' ? '#ef4444' : '#94a3b8',marginTop:'4px'}}>{d.posts} live · {d.scheduled} scheduled · Click to drill down</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+
+const MediaUploader = ({ form, setForm }) => {
+  const [dragging, setDragging] = React.useState(false);
+  const fileRef = React.useRef();
+  const handleFile = (file) => {
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    setForm(prev => ({ ...prev, uploadedFile: { name: file.name, type: file.type, size: (file.size/1024).toFixed(1)+' KB', url } }));
+  };
+  if (form.uploadedFile) {
+    return (
+      <div style={{position:'relative',border:'1.5px solid #bfdbfe',borderRadius:'12px',overflow:'hidden',background:'#eff6ff'}}>
+        {form.uploadedFile.type?.startsWith('image/') ? (
+          <img src={form.uploadedFile.url} alt={form.uploadedFile.name} style={{width:'100%',maxHeight:'210px',objectFit:'cover',display:'block'}} />
+        ) : (
+          <div style={{padding:'24px',display:'flex',alignItems:'center',gap:'12px'}}>
+            <Icon name={form.uploadedFile.type?.startsWith('video/') ? 'video' : 'file'} size={34} stroke='#2563eb' />
+            <div><p style={{fontSize:'13px',fontWeight:600,color:'#0f172a'}}>{form.uploadedFile.name}</p><p style={{fontSize:'11px',color:'#64748b'}}>{form.uploadedFile.size}</p></div>
+          </div>
+        )}
+        <div style={{padding:'9px 12px',display:'flex',justifyContent:'space-between',alignItems:'center',borderTop:'1px solid #bfdbfe',background:'#dbeafe'}}>
+          <span style={{fontSize:'12px',color:'#1d4ed8',fontWeight:500}}>{form.uploadedFile.name} &middot; {form.uploadedFile.size}</span>
+          <button className="btn-ghost" style={{fontSize:'12px',padding:'4px 10px',color:'#dc2626',border:'1px solid #fecaca',background:'#fef2f2'}} onClick={()=>setForm(prev=>({...prev,uploadedFile:null}))}>Remove</button>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div
+      className={`upload-zone${dragging?' dragover':''}`}
+      style={{padding:'22px 16px'}}
+      onDrop={(e)=>{e.preventDefault();setDragging(false);handleFile(e.dataTransfer.files[0]);}}
+      onDragOver={(e)=>{e.preventDefault();setDragging(true);}}
+      onDragLeave={()=>setDragging(false)}
+      onClick={()=>fileRef.current?.click()}
+    >
+      <input ref={fileRef} type="file" accept="image/*,video/*,.pdf,.pptx,.docx" style={{display:'none'}} onChange={e=>handleFile(e.target.files[0])} />
+      <div style={{display:'flex',justifyContent:'center',marginBottom:'8px'}}><Icon name="upload" size={28} stroke='#2563eb' /></div>
+      <p style={{fontSize:'13px',fontWeight:600,color:'#0f172a',marginBottom:'4px'}}>Drag & drop or click to upload</p>
+      <p style={{fontSize:'12px',color:'#64748b'}}>Supports PNG, JPG, GIF, MP4, PDF, PPTX</p>
+    </div>
+  );
+};
+
+const TONES_PILLS = [
+  { id:'professional', label:'Professional' },
+  { id:'casual',       label:'Casual' },
+  { id:'bold',         label:'Bold' },
+  { id:'witty',        label:'Witty' },
+];
+
+const QUICK_STARTS = [
+  { label:'Product launch',    text:'Announce our new product launch with excitement and key benefits highlighted.' },
+  { label:'Behind the scenes', text:'Share a behind-the-scenes look at how our team builds the product.' },
+  { label:'Tip of the day',    text:'Share a practical tip that our audience can apply immediately.' },
+];
+
+const PLATFORM_LIMITS = { instagram:2200, linkedin:3000, twitter:280, facebook:63206 };
+
+const GeneratePostPage = ({ form, setForm, loading, result, error, generate, nextStep, downloadCard, onNewImage, onNewCaption }) => {
+  const [advOpen, setAdvOpen]         = React.useState(false);
+  const [publishOpen, setPublishOpen] = React.useState(false);
+  const [editCaption, setEditCaption] = React.useState('');
+  const [editHashtags, setEditHashtags] = React.useState([]);
+  const prevResult = React.useRef(null);
+
+  React.useEffect(() => {
+    if (result && result !== prevResult.current) {
+      prevResult.current = result;
+      setEditCaption(result.caption || '');
+      setEditHashtags(result.hashtags || []);
+      setPublishOpen(false);
+    }
+  }, [result]);
+
+  const availableAccounts = ACCOUNTS[form.platform] || [];
+  const charLimit = PLATFORM_LIMITS[form.platform] || 2200;
+  const charCount = (form.topic || '').length;
+  const charOver  = charCount > charLimit;
+  const hasResult = !!result?.caption;
+
+  const pillBtn = (active, onClick, label) => (
+    <button onClick={onClick} style={{
+      padding:'7px 16px', borderRadius:'999px', fontSize:'13px', fontWeight: active ? 600 : 500,
+      border: active ? '2px solid #2563eb' : '1.5px solid #e2e8f0',
+      background: active ? '#eff6ff' : '#fff', color: active ? '#2563eb' : '#64748b',
+      cursor:'pointer', transition:'all .15s', whiteSpace:'nowrap'
+    }}>{label}</button>
+  );
+
+  const platformIcon = (pid) => {
+    const p = PLATFORMS.find(x=>x.id===pid);
+    return p ? <img src={p.iconUrl} alt={p.label} width="14" height="14" style={{marginRight:'5px',verticalAlign:'middle'}}/> : null;
+  };
+
+  return (
+    <div className="fade-up">
+      {/* ── Page header ── */}
+      <div className="page-head" style={{marginBottom:'22px'}}>
+        <h2 style={{fontFamily:'Sora,sans-serif',fontWeight:800,fontSize:'26px',marginBottom:'4px'}}>Generate Post</h2>
+        <p style={{fontSize:'13px',color:'#64748b'}}>Describe what you want to post, pick your tone and platform, then hit Generate.</p>
+      </div>
+
+      <div className="grid-2" style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'22px',alignItems:'start'}}>
+
+        {/* ── LEFT COLUMN ── */}
+        <div style={{display:'grid',gap:'14px'}}>
+
+          {/* Prompt card */}
+          <div className="panel-card" style={{padding:'20px'}}>
+            <label style={{fontSize:'14px',fontWeight:700,color:'#0f172a',display:'block',marginBottom:'10px'}}>What do you want to post?</label>
+            <textarea
+              className="textarea-field"
+              value={form.topic}
+              onChange={e=>setForm(prev=>({...prev,topic:e.target.value}))}
+              placeholder="Describe your post… e.g. announce our new feature with a professional tone for LinkedIn."
+              style={{minHeight:'120px',fontSize:'15px',lineHeight:1.65,resize:'vertical'}}
+            />
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginTop:'6px'}}>
+              <div style={{display:'flex',gap:'6px',flexWrap:'wrap'}}>
+                {QUICK_STARTS.map(q=>(
+                  <button key={q.label} onClick={()=>setForm(prev=>({...prev,topic:q.text}))} style={{
+                    padding:'4px 11px',borderRadius:'999px',fontSize:'12px',fontWeight:500,
+                    border:'1px solid #bfdbfe',background:'#eff6ff',color:'#1d4ed8',cursor:'pointer',
+                    transition:'all .14s'
+                  }}>{q.label}</button>
+                ))}
+              </div>
+              <span style={{fontSize:'12px',color: charOver ? '#dc2626' : charCount > charLimit*0.85 ? '#c2410c' : '#94a3b8',fontWeight:charOver?700:400,flexShrink:0,marginLeft:'8px'}}>
+                {charCount.toLocaleString()} / {charLimit.toLocaleString()}
+              </span>
+            </div>
+
+            {/* Tone pills */}
+            <div style={{marginTop:'16px'}}>
+              <p style={{fontSize:'12px',fontWeight:600,color:'#64748b',marginBottom:'8px',textTransform:'uppercase',letterSpacing:'.06em'}}>Tone</p>
+              <div style={{display:'flex',gap:'8px',flexWrap:'wrap'}}>
+                {TONES_PILLS.map(t=>pillBtn(form.tone===t.id, ()=>setForm(prev=>({...prev,tone:t.id})), t.label))}
+              </div>
+            </div>
+
+            {/* Platform pills */}
+            <div style={{marginTop:'14px'}}>
+              <p style={{fontSize:'12px',fontWeight:600,color:'#64748b',marginBottom:'8px',textTransform:'uppercase',letterSpacing:'.06em'}}>Platform</p>
+              <div style={{display:'flex',gap:'8px',flexWrap:'wrap'}}>
+                {PLATFORMS.map(p=>(
+                  <button key={p.id} onClick={()=>setForm(prev=>({...prev,platform:p.id,publishPlatform:p.id,publishAccount:(ACCOUNTS[p.id]||[])[0]?.id||''}))} style={{
+                    padding:'7px 14px',borderRadius:'999px',fontSize:'13px',fontWeight:form.platform===p.id?600:500,
+                    border:form.platform===p.id?'2px solid #2563eb':'1.5px solid #e2e8f0',
+                    background:form.platform===p.id?'#eff6ff':'#fff',
+                    color:form.platform===p.id?'#2563eb':'#64748b',
+                    cursor:'pointer',transition:'all .15s',display:'flex',alignItems:'center',gap:'5px'
+                  }}>
+                    <img src={p.iconUrl} alt={p.label} width="14" height="14"/>
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Advanced options */}
+            <div style={{marginTop:'16px',borderTop:'1px solid #f1f5f9',paddingTop:'12px'}}>
+              <button onClick={()=>setAdvOpen(!advOpen)} style={{background:'none',border:'none',cursor:'pointer',display:'flex',alignItems:'center',gap:'6px',fontSize:'13px',color:'#64748b',fontWeight:500,padding:0}}>
+                <Icon name={advOpen?'chevronRight':'chevronRight'} size={14} style={{transform:advOpen?'rotate(90deg)':'rotate(0deg)',transition:'transform .2s'}}/>
+                Advanced options
+              </button>
+              {advOpen && (
+                <div style={{marginTop:'12px',display:'grid',gap:'12px'}}>
+                  <div>
+                    <label style={{fontSize:'13px',fontWeight:600,color:'#374151',display:'block',marginBottom:'8px'}}>Post type</label>
+                    <div style={{display:'grid',gap:'7px'}}>
+                      {POST_TYPES.map(type=>(
+                        <button key={type.id} className={`type-card${form.postType===type.id?' active':''}`} onClick={()=>setForm(prev=>({...prev,postType:type.id}))}>
+                          <div style={{width:'30px',height:'30px',borderRadius:'8px',background:'#eff6ff',display:'flex',alignItems:'center',justifyContent:'center'}}><Icon name={type.icon} size={15} stroke='#2563eb' /></div>
+                          <span style={{fontSize:'13px',fontWeight:500,color:'#0f172a'}}>{type.label}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <label style={{fontSize:'13px',fontWeight:600,color:'#374151',display:'block',marginBottom:'6px'}}>Upload media <span style={{fontWeight:400,color:'#94a3b8'}}>(optional)</span></label>
+                    <MediaUploader form={form} setForm={setForm} />
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Generate CTA */}
+            <button
+              className="btn-primary"
+              style={{width:'100%',padding:'14px',fontSize:'16px',fontWeight:700,marginTop:'18px',display:'flex',alignItems:'center',justifyContent:'center',gap:'9px',borderRadius:'12px'}}
+              onClick={generate}
+              disabled={loading}
+            >
+              {loading
+                ? <><span className="spin" style={{display:'inline-flex'}}><Icon name="spark" size={16}/></span> Generating…</>
+                : <><Icon name="stars" size={16}/> Generate post</>
+              }
+            </button>
+          </div>
+
+          {/* Publish setup — expands after generation */}
+          {hasResult && (
+            <div className="panel-card" style={{padding:'0',overflow:'hidden',transition:'all .25s'}}>
+              <button
+                onClick={()=>setPublishOpen(!publishOpen)}
+                style={{width:'100%',padding:'14px 18px',background:'none',border:'none',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'space-between',borderBottom: publishOpen ? '1px solid #e2e8f0' : 'none'}}
+              >
+                <div style={{display:'flex',alignItems:'center',gap:'10px'}}>
+                  <div style={{width:'32px',height:'32px',borderRadius:'9px',background:'#eff6ff',display:'flex',alignItems:'center',justifyContent:'center'}}><Icon name="send" size={15} stroke='#2563eb'/></div>
+                  <div style={{textAlign:'left'}}>
+                    <p style={{fontSize:'14px',fontWeight:700,color:'#0f172a'}}>Ready to publish?</p>
+                    <p style={{fontSize:'12px',color:'#64748b'}}>Select account and publish time</p>
+                  </div>
+                </div>
+                <Icon name="chevronRight" size={16} stroke='#64748b' style={{transform: publishOpen ? 'rotate(90deg)' : 'rotate(0deg)', transition:'transform .2s'}}/>
+              </button>
+
+              {publishOpen && (
+                <div style={{padding:'16px 18px',display:'grid',gap:'12px'}}>
+                  <div>
+                    <label style={{fontSize:'13px',fontWeight:600,color:'#374151',display:'block',marginBottom:'6px'}}>Account</label>
+                    <select className="select-field" value={form.publishAccount} onChange={e=>setForm(prev=>({...prev,publishAccount:e.target.value}))}>
+                      {availableAccounts.map(a=><option key={a.id} value={a.id}>{a.name} ({a.type} · {a.followers})</option>)}
+                    </select>
+                  </div>
+
+                  <div style={{display:'flex',gap:'8px'}}>
+                    {[{id:'now',label:'Post now',icon:'send'},{id:'schedule',label:'Schedule',icon:'cal'}].map(opt=>(
+                      <button key={opt.id} onClick={()=>setForm(prev=>({...prev,scheduleMode:opt.id}))} style={{
+                        flex:1,padding:'10px',borderRadius:'10px',border:form.scheduleMode===opt.id?'2px solid #2563eb':'1.5px solid #e2e8f0',
+                        background:form.scheduleMode===opt.id?'#eff6ff':'#fff',cursor:'pointer',display:'flex',flexDirection:'column',alignItems:'center',gap:'5px',transition:'all .15s'
+                      }}>
+                        <Icon name={opt.icon} size={16} stroke={form.scheduleMode===opt.id?'#2563eb':'#94a3b8'}/>
+                        <span style={{fontSize:'12px',fontWeight:600,color:form.scheduleMode===opt.id?'#2563eb':'#64748b'}}>{opt.label}</span>
+                      </button>
+                    ))}
+                  </div>
+
+                  {form.scheduleMode==='schedule' && (
+                    <div className="grid-2" style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'10px'}}>
+                      <div><label style={{fontSize:'12px',fontWeight:600,color:'#374151',display:'block',marginBottom:'5px'}}>Date</label><input className="input-field" type="date" value={form.scheduleDate} onChange={e=>setForm(prev=>({...prev,scheduleDate:e.target.value}))} /></div>
+                      <div><label style={{fontSize:'12px',fontWeight:600,color:'#374151',display:'block',marginBottom:'5px'}}>Time</label><input className="input-field" type="time" value={form.scheduleTime} onChange={e=>setForm(prev=>({...prev,scheduleTime:e.target.value}))} /></div>
+                    </div>
+                  )}
+
+                  <button className="btn-primary" style={{width:'100%',padding:'13px',fontSize:'15px',fontWeight:700,display:'flex',alignItems:'center',justifyContent:'center',gap:'8px',borderRadius:'11px'}} onClick={nextStep}>
+                    <Icon name={form.scheduleMode==='schedule'?'cal':'send'} size={15}/>
+                    {form.scheduleMode==='schedule' ? 'Save Schedule' : 'Post Now'}
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
+          {error && <div className="error-box"><Icon name="alert" size={15}/>{error}</div>}
+        </div>
+
+        {/* ── RIGHT COLUMN — Preview ── */}
+        <div style={{position:'sticky',top:'80px'}}>
+          {!hasResult && !loading && (
+            <div style={{border:'2px dashed #e2e8f0',borderRadius:'18px',padding:'48px 24px',textAlign:'center',background:'#fafafa'}}>
+              <div style={{display:'flex',justifyContent:'center',marginBottom:'14px',opacity:.35}}><Icon name="image" size={52} stroke='#94a3b8'/></div>
+              <p style={{fontFamily:'Sora,sans-serif',fontWeight:700,fontSize:'17px',color:'#94a3b8',marginBottom:'6px'}}>Preview will appear here</p>
+              <p style={{fontSize:'13px',color:'#cbd5e1'}}>Enter a prompt and hit Generate post to get started.</p>
+            </div>
+          )}
+
+          {loading && (
+            <div className="panel-card" style={{padding:'20px'}}>
+              <div className="skeleton" style={{height:'300px',marginBottom:'14px'}}/>
+              <div className="skeleton" style={{height:'18px',marginBottom:'8px'}}/>
+              <div className="skeleton" style={{height:'14px',marginBottom:'8px',width:'80%'}}/>
+              <div style={{display:'flex',gap:'6px',flexWrap:'wrap',marginTop:'8px'}}>{[...Array(5)].map((_,i)=><div key={i} className="skeleton" style={{height:'26px',width:`${56+i*10}px`,borderRadius:'999px'}}/>)}</div>
+            </div>
+          )}
+
+          {hasResult && !loading && (
+            <div className="panel-card" style={{padding:'18px'}}>
+              <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'12px'}}>
+                <h3 style={{fontFamily:'Sora,sans-serif',fontWeight:700,fontSize:'17px'}}>Post preview</h3>
+                <CopyBtn text={editCaption+'\n\n'+(editHashtags.map(h=>'#'+h).join(' '))} label="Copy all" />
+              </div>
+
+              {/* Visual */}
+              <PostVisual result={result} platform={form.platform} uploadedAsset={form.uploadedFile||null} postType={form.postType} />
+
+              <button onClick={onNewImage} style={{marginTop:'8px',width:'100%',padding:'8px',border:'1.5px solid #e2e8f0',borderRadius:'9px',background:'#fafafa',cursor:'pointer',fontSize:'13px',color:'#475569',fontWeight:500,display:'flex',alignItems:'center',justifyContent:'center',gap:'6px',transition:'all .15s'}}
+                onMouseEnter={e=>e.currentTarget.style.borderColor='#2563eb'}
+                onMouseLeave={e=>e.currentTarget.style.borderColor='#e2e8f0'}
+              ><Icon name="image" size={13}/> New image</button>
+
+              {/* Editable caption */}
+              <div style={{marginTop:'14px'}}>
+                <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'6px'}}>
+                  <label style={{fontSize:'13px',fontWeight:600,color:'#374151'}}>Caption</label>
+                  <button onClick={onNewCaption} style={{background:'none',border:'1px solid #e2e8f0',borderRadius:'7px',padding:'4px 10px',fontSize:'12px',color:'#475569',cursor:'pointer',display:'flex',alignItems:'center',gap:'4px',transition:'all .14s'}}
+                    onMouseEnter={e=>e.currentTarget.style.borderColor='#2563eb'}
+                    onMouseLeave={e=>e.currentTarget.style.borderColor='#e2e8f0'}
+                  ><Icon name="spark" size={12}/> New caption</button>
+                </div>
+                <textarea className="textarea-field" value={editCaption} onChange={e=>setEditCaption(e.target.value)} style={{minHeight:'100px',fontSize:'13.5px',lineHeight:1.65}}/>
+              </div>
+
+              {/* Editable hashtags */}
+              <div style={{marginTop:'12px'}}>
+                <label style={{fontSize:'13px',fontWeight:600,color:'#374151',display:'block',marginBottom:'8px'}}>Hashtags</label>
+                <div style={{display:'flex',flexWrap:'wrap',gap:'6px'}}>
+                  {editHashtags.map((tag,i)=>(
+                    <span key={i} style={{display:'inline-flex',alignItems:'center',gap:'5px',padding:'5px 10px',background:'#eff6ff',border:'1px solid #bfdbfe',borderRadius:'999px',fontSize:'12px',color:'#1d4ed8',fontWeight:500}}>
+                      <Icon name="hash" size={11}/>
+                      {tag.replace(/^#/,'')}
+                      <button onClick={()=>setEditHashtags(prev=>prev.filter((_,j)=>j!==i))} style={{background:'none',border:'none',cursor:'pointer',color:'#93c5fd',padding:'0 0 0 2px',lineHeight:1}}>×</button>
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* Download link */}
+              <button onClick={downloadCard} style={{marginTop:'14px',background:'none',border:'none',cursor:'pointer',fontSize:'12px',color:'#94a3b8',display:'flex',alignItems:'center',gap:'4px',textDecoration:'underline',textUnderlineOffset:'3px',padding:0}}>
+                <Icon name="upload" size={12}/> Download preview as PNG
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+
+const SettingsPage = ({ settings, setSettings }) => {
+  const upd=(k,v)=>setSettings(prev=>({...prev,[k]:v}));
+  return <div className="fade-up">
+    <div className="page-head" style={{marginBottom:'18px'}}>
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:'12px',flexWrap:'wrap'}}>
+        <div><h2 style={{fontFamily:'Sora,sans-serif',fontWeight:800,fontSize:'26px',marginBottom:'4px'}}>Settings</h2><p style={{fontSize:'13px',color:'#64748b'}}>Manage account defaults, brand profile, and publishing preferences.</p></div>
+        <div style={{display:'flex',gap:'8px',flexWrap:'wrap'}}><span className="hero-chip"><Icon name="settings" size={13}/> Live save</span><span className="hero-chip"><Icon name="folder" size={13}/> Local preferences</span></div>
+      </div>
+    </div>
+    <div className="grid-2" style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'18px',marginBottom:'18px'}}>
+      <div className="settings-card"><h3 style={{fontFamily:'Sora,sans-serif',fontWeight:700,fontSize:'17px',marginBottom:'14px'}}>Brand profile</h3><div style={{display:'grid',gap:'12px'}}><div><label style={{fontSize:'12px',fontWeight:600,color:'#475569',display:'block',marginBottom:'5px'}}>Brand name</label><input className="input-field" value={settings.brandName} onChange={e=>upd('brandName',e.target.value)} /></div><div><label style={{fontSize:'12px',fontWeight:600,color:'#475569',display:'block',marginBottom:'5px'}}>Audience</label><input className="input-field" value={settings.audience} onChange={e=>upd('audience',e.target.value)} /></div><div><label style={{fontSize:'12px',fontWeight:600,color:'#475569',display:'block',marginBottom:'5px'}}>Default CTA</label><input className="input-field" value={settings.defaultCTA} onChange={e=>upd('defaultCTA',e.target.value)} /></div></div></div>
+      <div className="settings-card"><h3 style={{fontFamily:'Sora,sans-serif',fontWeight:700,fontSize:'17px',marginBottom:'14px'}}>Defaults</h3><div style={{display:'grid',gap:'12px'}}><div><label style={{fontSize:'12px',fontWeight:600,color:'#475569',display:'block',marginBottom:'5px'}}>Default platform</label><select className="select-field" value={settings.defaultPlatform} onChange={e=>upd('defaultPlatform',e.target.value)}>{PLATFORMS.map(p=><option key={p.id} value={p.id}>{p.label}</option>)}</select></div><div><label style={{fontSize:'12px',fontWeight:600,color:'#475569',display:'block',marginBottom:'5px'}}>Default tone</label><select className="select-field" value={settings.defaultTone} onChange={e=>upd('defaultTone',e.target.value)}>{TONES.map(t=><option key={t.id} value={t.id}>{t.label}</option>)}</select></div><div><label style={{fontSize:'12px',fontWeight:600,color:'#475569',display:'block',marginBottom:'5px'}}>Compact mode</label><select className="select-field" value={String(settings.compactMode)} onChange={e=>upd('compactMode',e.target.value==='true')}><option value="false">Off</option><option value="true">On</option></select></div></div></div>
+    </div>
+  </div>;
+};
+
+const NAV_ITEMS = [
+  { id:'dashboard', label:'Social Dashboard', icon:'dashboard' },
+  { id:'generate', label:'Generate Post', icon:'bolt' },
+  { id:'upload', label:'Upload Assets', icon:'upload' },
+  { id:'settings', label:'Settings', icon:'settings' },
+];
+
+const Dashboard = ({ user, onLogout }) => {
+  const [open,setOpen]=useState(true);
+  const [activeNav,setActiveNav]=useState('dashboard');
+  const [loading,setLoading]=useState(false);
+  const [error,setError]=useState('');
+  const [result,setResult]=useState({headline:'Launch smarter campaigns',caption:'A clean, professional post preview appears here with supporting copy and selected platform styling.',hashtags:['socialmedia','growth','design','content'],imagePrompt:'clean launch banner with brand visuals and modern layout'});
+  const [history,setHistory]=useState([]);
+  const [dashboardPlatform,setDashboardPlatform]=useState('all');
+  const [dashboardRange,setDashboardRange]=useState('7 Days');
+  const [uploadedAssets,setUploadedAssets]=useState([]);
+  const [currentStep,setCurrentStep]=useState(1);
+  const [settings,setSettings]=useState({brandName:'PostAI Studio',defaultCTA:'Follow for more insights',audience:'Founders, creators, marketers',defaultTone:'professional',defaultPlatform:'instagram',compactMode:false});
+  const [form,setForm]=useState({
+    topic:'',
+    platform:'instagram',
+    tone:'professional',
+    postType:'static',
+    publishPlatform:'instagram',
+    publishAccount:'ig1',
+    uploadedFile:null,
+    scheduleMode:'now',
+    scheduleDate:'',
+    scheduleTime:'',
+  });
+
+  const generate = async () => {
+    if(!form.topic.trim()){setError('Please describe what you want to post about.');return;}
+    setError('');
+    setLoading(true);
+    const pLabel=PLATFORMS.find(p=>p.id===form.platform)?.label || form.platform;
+    const typeLabel=POST_TYPES.find(t=>t.id===form.postType)?.label || 'Static Image';
+    const prompt = `You are a social media expert. Brand: ${settings.brandName}. Audience: ${settings.audience}. CTA: ${settings.defaultCTA}. Create a ${form.tone} ${pLabel} ${typeLabel} post about: "${form.topic}". Return ONLY valid JSON with keys: caption, hashtags, imagePrompt, headline. caption: 1-3 short sentences with no hashtags. hashtags: array of 5-10 tags without #. imagePrompt: 8-12 word visual direction. headline: short 3-6 word post title.`;
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method:'POST',
+        headers:{
+          'x-api-key':'YOUR_API_KEY_HERE',
+          'anthropic-version':'2023-06-01',
+          'content-type':'application/json',
+          'anthropic-dangerous-direct-browser-access':'true'
+        },
+        body:JSON.stringify({model:'claude-opus-4-5',max_tokens:600,messages:[{role:'user',content:prompt}]})
+      });
+      if(!res.ok){const d=await res.json().catch(()=>({})); throw new Error(d?.error?.message || `API error ${res.status}`);}
+      const data=await res.json();
+      const raw=data.content?.[0]?.text?.trim()||'';
+      const jsonStr=raw.replace(/^```[a-z]*\n?/i,'').replace(/\n?```$/,'').trim();
+      const parsed=JSON.parse(jsonStr);
+      setResult(parsed);
+      setHistory(prev=>[
+        {
+          platform:form.publishPlatform,
+          tone:form.tone,
+          topic:form.topic,
+          postType:form.postType,
+          scheduleMode:form.scheduleMode,
+          publishAt:form.scheduleMode==='schedule' ? `${form.scheduleDate || 'Date'} ${form.scheduleTime || 'Time'}` : 'Now',
+          result:parsed,
+        },
+        ...prev
+      ].slice(0,20));
+      setCurrentStep(2);
+    } catch(err){
+      setError(err.message || 'Something went wrong. Check your API key.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const downloadCard = async () => {
+    const el=document.getElementById('post-card-export');
+    if(!el || !window.html2canvas) return;
+    const canvas=await window.html2canvas(el,{scale:2,useCORS:true,backgroundColor:null});
+    const a=document.createElement('a');
+    a.download=`postai-preview-${Date.now()}.png`;
+    a.href=canvas.toDataURL('image/png');
+    a.click();
+  };
+
+  const publishAction = () => {
+    const postEntry = {
+      platform:form.publishPlatform,
+      tone:form.tone,
+      topic:form.topic,
+      postType:form.postType,
+      scheduleMode:form.scheduleMode,
+      publishAt:form.scheduleMode==='schedule' ? `${form.scheduleDate || 'Date'} ${form.scheduleTime || 'Time'}` : 'Now',
+      result,
+    };
+    setHistory(prev=>[postEntry,...prev].slice(0,20));
+    alert(form.scheduleMode==='schedule' ? 'Post scheduled successfully.' : 'Post queued for publishing.');
+    setActiveNav('dashboard');
+  };
+
+  const pageTitles = {
+    dashboard:'Social Dashboard',
+    generate:'Generate Post',
+    upload:'Upload Assets',
+    settings:'Settings',
+  };
+  const pageDesc = {
+    dashboard:'Track content performance and publishing workflow',
+    generate:'Create, preview, and publish social media posts',
+    upload:'Manage brand media and post assets',
+    settings:'Control defaults and brand preferences',
+  };
+
+  return (
+    <div style={{display:'flex',minHeight:'100dvh',background:'#f8fafc'}}>
+      <aside className={`sidebar ${open?'open':'closed'}`}>
+        <div className="sidebar-logo-wrap" onClick={()=>setOpen(!open)} title={open?'Collapse sidebar':'Expand sidebar'}>
+          <Logo size={open?30:28}/>
+          <span className="sidebar-logo-text" style={{fontFamily:'Sora,sans-serif',fontWeight:700,fontSize:'17px',color:'#0f172a',marginLeft:'8px'}}>Post<span style={{color:'#2563eb'}}>AI</span></span>
+          {open && <span style={{marginLeft:'auto',color:'#94a3b8',display:'inline-flex'}}><Icon name="chevronLeft" size={14} /></span>}
+        </div>
+        <nav style={{flex:1,padding:'10px 6px',display:'flex',flexDirection:'column',gap:'2px'}}>
+          {NAV_ITEMS.map(item=><button key={item.id} className={`nav-item${activeNav===item.id?' active':''}`} onClick={()=>setActiveNav(item.id)} title={!open?item.label:''}><span style={{flexShrink:0,display:'flex',alignItems:'center',justifyContent:'center',width:'20px'}}><Icon name={item.icon} size={18} /></span><span className="nav-label">{item.label}</span></button>)}
+        </nav>
+        <div className="sidebar-footer" style={{borderTop:'1px solid #f1f5f9'}}>
+          <div className="user-info" style={{alignItems:'center',gap:'9px',marginBottom:'9px'}}>
+            <div style={{width:'32px',height:'32px',borderRadius:'50%',background:'linear-gradient(135deg,#2563eb,#7c3aed)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'11px',fontWeight:700,color:'#fff',flexShrink:0}}>{user.avatar}</div>
+            <div style={{minWidth:0}}><p style={{fontSize:'12px',fontWeight:600,color:'#0f172a',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{user.name}</p><p style={{fontSize:'11px',color:'#64748b'}}>Starter plan</p></div>
+          </div>
+          <button className="btn-ghost footer-btn" style={{fontSize:'12px',padding:'6px 8px',display:'flex',alignItems:'center',gap:'5px'}} onClick={onLogout}><Icon name="logout" size={13} />{open && 'Sign Out'}</button>
+        </div>
+      </aside>
+
+      <div style={{flex:1,display:'flex',flexDirection:'column',minWidth:0}}>
+        <header style={{background:'rgba(255,255,255,.92)',backdropFilter:'blur(12px)',borderBottom:'1px solid #e2e8f0',padding:'0 24px',position:'sticky',top:0,zIndex:50}}>
+          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',height:'58px',gap:'14px'}}>
+            <div>
+              <h1 style={{fontFamily:'Sora,sans-serif',fontWeight:700,fontSize:'15px',color:'#0f172a'}}>{pageTitles[activeNav]}</h1>
+              <p style={{fontSize:'12px',color:'#64748b'}}>{pageDesc[activeNav]}</p>
+            </div>
+            <div style={{display:'flex',alignItems:'center',gap:'10px'}}>
+              <span style={{fontSize:'12px',color:'#16a34a',display:'flex',alignItems:'center',gap:'4px'}}><span style={{width:'6px',height:'6px',borderRadius:'50%',background:'#16a34a',display:'inline-block'}} />Connected</span>
+              <button className="btn-secondary" style={{padding:'7px 11px',fontSize:'12px',display:'flex',alignItems:'center',gap:'6px'}} onClick={()=>setActiveNav('settings')}><Icon name="settings" size={13}/> Settings</button>
+            </div>
+          </div>
+        </header>
+
+        <main style={{flex:1,padding:'24px 28px 64px',maxWidth:'1180px',width:'100%',margin:'0 auto'}}>
+          {activeNav==='dashboard' && <SocialDashboardPage history={history} dashboardPlatform={dashboardPlatform} setDashboardPlatform={setDashboardPlatform} dashboardRange={dashboardRange} setDashboardRange={setDashboardRange} />}
+          {activeNav==='generate' && <GeneratePostPage form={form} setForm={setForm} loading={loading} result={result} error={error} generate={generate} nextStep={publishAction} currentStep={currentStep} setCurrentStep={setCurrentStep} downloadCard={downloadCard} onNewImage={()=>setResult(prev=>({...prev,imagePrompt:'Regenerated visual — '+form.platform+' style '+form.postType}))} onNewCaption={generate} />}
+          {activeNav==='upload' && <UploadPage uploadedAssets={uploadedAssets} setUploadedAssets={setUploadedAssets} />}
+          {activeNav==='settings' && <SettingsPage settings={settings} setSettings={setSettings} />}
+        </main>
+      </div>
+    </div>
+  );
+};
+
+const App = () => {
+  const [user,setUser]=useState(null);
+  return user ? <Dashboard user={user} onLogout={()=>setUser(null)} /> : <LoginPage onLogin={setUser} />;
+};
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
